@@ -36,11 +36,17 @@
     "image_preview": true
   },
   "attention": {
+    "enabled": true,
     "notifications": true
   },
   "highlights": true,
   "terminal": {
     "title": true,
     "copy": "select"
+  },
+  "plugins": [],
+  "keybinds": {
+    "session.tab.reopen": "<leader>z",
+    "open.menu": "<leader>o"
   }
 }
