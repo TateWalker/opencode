@@ -22,7 +22,7 @@ For each ticket:
 - Create an isolated git worktree off the repo's integration base (e.g. `develop`).
 - Tell the subagent explicitly:
   1. Create the ticket branch via `linear issue start <ID>`.
-  2. Implement, commit with `<ID>: <message>`, and run local codegen/lint/tests.
+  2. Implement, commit with `<ID>: <message>`, run codegen if needed, lint once at the end, and run **only the tests for what they changed** (the touched files' tests, plus tests and goldens of screens that use them). Never the full suite.
   3. **STOP before `git push` or creating a PR.**
   4. Report back: branch name, worktree path, short summary, manual test steps, and whether any human-review-gated files (e.g. golden PNGs) changed.
 
@@ -45,7 +45,7 @@ For each lane:
 
 ### 4. Verify Once & Open 1 PR per Lane
 
-1. Run repo codegen, static analysis, and full test suite **once** on the integrated batch tip.
+1. On the integrated batch tip, run codegen and static analysis **once** (a pre-push hook that does this counts), plus the tests where tickets overlap. Leave the full suite to CI if CI runs it on every PR; otherwise run it once here. Never merge before it is green.
 2. Push the batch branch and open **one PR** targeting the repo's base branch.
 3. In the PR description:
    - List all included tickets (`Closes ID-1, Closes ID-2, ...`).
@@ -65,6 +65,7 @@ After a batch PR merges:
 | Mistake | Fix |
 |---------|-----|
 | Letting subagents open individual PRs | Subagents stop after local commit + tests; orchestrator owns push and PR |
+| Subagents running the full test suite | They test only what they changed; the full suite runs once, on the integrated branch |
 | Mixing golden-PNG tickets with non-golden tickets | Split into Auto-merge lane vs Review lane |
 | Squashing the whole batch into one commit | Preserve per-ticket `<ID>: ...` commits and rebase-merge |
 | Dropping a broken ticket by closing the whole batch | Remove only that ticket's commits (`git rebase --onto`) and re-verify |
